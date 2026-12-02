@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Multiple Ways of Writing | Andrew Green</title>
+    <meta name="description" content="ENC 1102 Learning Outcome 6: Multiple Ways of Writing." />
+    <meta name="theme-color" content="#20364f" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Multiple Ways of Writing | Andrew Green" />
+    <meta property="og:description" content="ENC 1102 Learning Outcome 6: Multiple Ways of Writing." />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>
+      document.documentElement.className += " js";
+    </script>
+    <link rel="stylesheet" href="style.css?v=20261103" />
+    <style>
+      /* ---------- Interactive trifold brochure ----------
+         Every size is in units of the panel height (--H). --rc / --rb / --rf are the width:height
+         ratios of the cover, base and flap panels, read from the SVG files by the script below,
+         so each frame hugs its image. --S is the full spread width (cover + base + flap). */
+      /* --H is registered as a length so it can animate: the brochure resizes smoothly between steps */
+      @property --H { syntax: "<length>"; inherits: true; initial-value: 560px; }
+      .bk-wrap {
+        --T: 1s; --E: cubic-bezier(.65, 0, .25, 1);
+        --rc: .4387; --rb: .4387; --rf: .4167; --S: 1.2941;
+      }
+      .bk-stage {
+        position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 26px 0 56px;
+        perspective: 2600px; overflow: hidden; border-radius: 12px;
+        background: radial-gradient(ellipse at 50% 40%, #ffffff, #e9eff5 75%);
+        border: 1px solid var(--line); cursor: pointer; outline-offset: -3px;
+      }
+      /* .bk is the whole open spread (3 panels wide). It slides sideways to keep whatever is
+         showing centred, and turns 180deg on the last step to show the outside. */
+      .bk {
+        --H: var(--h0, 560px);
+        --sx: calc(100% * (var(--S) / 2 - 1.5 * var(--rc)) / var(--S)); --ry: 0deg;
+        position: relative; width: calc(var(--H) * var(--S)); height: var(--H);
+        transform-style: preserve-3d;
+        transform: translateX(var(--sx)) rotateY(var(--ry));
+        transition: transform var(--T) var(--E), --H var(--T) var(--E);
+      }
+      /* --h0..--h3 (set by the script) size each step so that what is showing always fits the
+         width, e.g. the single cover can be larger than the 3-panel spread on a narrow screen */
+      .bk[data-step="1"] { --H: var(--h1, 560px); --sx: calc(100% * (var(--rf) / 2) / var(--S)); }
+      .bk[data-step="2"] { --H: var(--h2, 560px); --sx: 0%; }
+      .bk[data-step="3"] { --H: var(--h3, 560px); --sx: 0%; --ry: 180deg; }
+
+      /* Two sides, each as wide as the whole spread: inside (3 4 5) and outside (2 6 1) */
+      .side {
+        position: absolute; inset: 0;
+        perspective: 2600px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+        opacity: 1; transition: opacity 0s .45s;
+      }
+      .side.back { transform: rotateY(180deg); opacity: 0; }
+      .bk[data-step="3"] .side.front { opacity: 0; }
+      .bk[data-step="3"] .side.back { opacity: 1; }
+
+      /* Inside: three leaves. The cover hinges on its left edge, the flap on its right edge. */
+      .leaf {
+        position: absolute; top: 0; height: 100%;
+        transform-style: preserve-3d; transition: transform var(--T) var(--E);
+      }
+      .leaf.base { z-index: 1; left: calc(var(--H) * var(--rc)); width: calc(var(--H) * var(--rb)); }
+      .leaf.flap { z-index: 2; left: calc(var(--H) * (var(--rc) + var(--rb) - var(--rf))); width: calc(var(--H) * var(--rf)); transform-origin: right center; }
+      .leaf.cover { z-index: 3; left: calc(var(--H) * var(--rc)); width: calc(var(--H) * var(--rc)); transform-origin: left center; }
+      .bk:not([data-step="0"]) .leaf.cover { transform: rotateY(-180deg); }
+      .bk[data-step="2"] .leaf.flap, .bk[data-step="3"] .leaf.flap { transform: rotateY(180deg); }
+
+      .face {
+        position: absolute; inset: 0; overflow: hidden; border-radius: 4px;
+        backface-visibility: hidden; -webkit-backface-visibility: hidden;
+        box-shadow: 0 6px 22px #20364f33; background: #d9d9d9;
+      }
+      .face img { display: block; width: 100%; height: 100%; object-fit: fill; user-select: none; -webkit-user-drag: none; }
+      .face.alt { transform: rotateY(180deg); }
+      /* Extra guarantee that only the right face of a turning leaf shows (swapped mid-turn) */
+      .leaf .face.fr, .leaf .face.alt { transition: opacity 0s .45s; }
+      .leaf .face.alt { opacity: 0; }
+      .bk:not([data-step="0"]) .cover .face.fr { opacity: 0; }
+      .bk:not([data-step="0"]) .cover .face.alt { opacity: 1; }
+      .bk[data-step="2"] .flap .face.fr, .bk[data-step="3"] .flap .face.fr { opacity: 0; }
+      .bk[data-step="2"] .flap .face.alt, .bk[data-step="3"] .flap .face.alt { opacity: 1; }
+
+      /* Outside: static panels, left to right (--x and --w are in panel heights) */
+      .pg { position: absolute; top: 0; height: 100%; left: calc(var(--H) * var(--x)); width: calc(var(--H) * var(--w)); }
+      .pg .face { position: absolute; inset: 0; }
+
+      .bk-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 16px; }
+      .bk-btn {
+        min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer;
+        background: linear-gradient(135deg, var(--navy), var(--blue)); color: #fff; font: 700 14px/1 inherit; font-family: inherit;
+      }
+      .bk-btn.ghost { background: #eef2f6; color: var(--ink); }
+      .bk-btn:disabled { opacity: .4; cursor: default; }
+      /* the four step buttons sit inside the frame, bottom centre */
+      .bk-dots {
+        position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5;
+        display: flex; gap: 10px; padding: 8px 14px; border-radius: 999px; background: #ffffffc0;
+      }
+      .bk-dots button { width: 12px; height: 12px; padding: 0; border: 0; border-radius: 50%; background: #c4d0dc; cursor: pointer; transition: transform .2s, background .2s; }
+      .bk-dots button[aria-current="true"] { background: var(--navy); transform: scale(1.35); }
+
+      /* Landscape screens: Back on the left of the frame, Next on the right, both bottom-aligned
+         with fixed-width buttons (wide enough for the longest label, "Open the cover →") so the
+         frame never changes size. The script sizes the brochure so everything fits in the window. */
+      .bk-wrap.bk-side {
+        --bw: 11.8em; font-size: clamp(12px, 1.6vw, 15px);
+        display: grid; grid-template-columns: var(--bw) minmax(0, 1fr) var(--bw);
+        grid-template-rows: 1fr auto; column-gap: 18px;
+      }
+      .bk-side .bk-stage { grid-column: 2; grid-row: 1; }
+      .bk-side .bk-controls { display: contents; }
+      .bk-side .bk-btn { width: var(--bw); min-height: 50px; padding: 0 10px; font-size: 1em; white-space: nowrap; align-self: end; }
+      .bk-side #bk-prev { grid-column: 1; grid-row: 1; }
+      .bk-side #bk-next { grid-column: 3; grid-row: 1; }
+      .bk-side .pdf-note { grid-column: 2; grid-row: 2; margin: 12px 0 0; }
+
+      /* style.css switches off ALL transitions for visitors who have "reduce motion" turned on,
+         which would make the brochure jump instead of turn. These rules keep the brochure's own
+         turning animation (it only plays when the visitor clicks). Delete this block if you would
+         rather the brochure respect that setting too. */
+      @media (prefers-reduced-motion: reduce) {
+        .bk-wrap .bk { transition: transform var(--T) var(--E), --H var(--T) var(--E) !important; }
+        .bk-wrap .leaf { transition: transform var(--T) var(--E) !important; }
+        .bk-wrap .side, .bk-wrap .leaf .face { transition: opacity 0s .45s !important; }
+      }
+    </style>
+    <script src="assets/site.js?v=20261103" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="nav-inner">
+        <a class="brand" href="index.html"
+          ><span class="brand-mark" aria-hidden="true">AG</span
+          ><span>Andrew Green</span></a
+        >
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+          <span class="bars" aria-hidden="true"></span>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Main">
+          <a href="index.html">Home</a>
+          <a href="outcome-1.html">Generating Inquiry</a>
+          <a href="outcome-2.html">Information Literacy</a>
+          <a href="outcome-3.html">Research Genre Production</a>
+          <a href="outcome-4.html">Contributing Knowledge</a>
+          <a href="outcome-5.html">Revision</a>
+          <a href="outcome-6.html" aria-current="page">Multiple Ways of Writing</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="site-shell">
+      <div class="hero">
+        <p class="eyebrow">ENC 1102 · LEARNING OUTCOME 06</p>
+        <h1>Multiple Ways of Writing</h1>
+        <p class="hero-lede">
+          Purposefully using different forms of communication, including visual,
+          written, and digital elements, to interpret information and support a
+          specific purpose.
+        </p>
+        <nav class="jump" aria-label="On this page">
+          <a href="#project-2">Project 2: Multimodal Genre Remix</a>
+          <a href="#this-is-water">This Is Water: Video Analysis</a>
+        </nav>
+      </div>
+
+      <main id="main" tabindex="-1">
+        <section class="artifact" id="project-2" aria-labelledby="h-project-2">
+          <div class="artifact-head">
+            <p class="section-label">ARTIFACT 01</p>
+            <h2 id="h-project-2">Project 2: Multimodal Genre Remix</h2>
+          </div>
+
+          <div class="bk-wrap" id="bk-wrap">
+            <div class="bk-stage" id="bk-stage" tabindex="0" role="group"
+                 aria-label="Interactive trifold brochure. Click or use the arrow keys to open it.">
+              <div class="bk" id="bk" data-step="0"></div>
+              <div class="bk-dots" id="bk-dots"></div>
+            </div>
+            <div class="bk-controls">
+              <button class="bk-btn ghost" id="bk-prev" type="button" disabled>← Back</button>
+              <span class="sr-only" id="bk-label" aria-live="polite">Step 1 of 4</span>
+              <button class="bk-btn" id="bk-next" type="button">Open the cover →</button>
+            </div>
+            <p class="pdf-note" style="text-align:center">
+              <a href="assets/images/brochure.svg" target="_blank" rel="noopener">Open the full brochure image in a new tab ↗</a>
+            </p>
+          </div>
+
+          <div class="split two-text" style="margin-top: 28px">
+            <p class="artifact-description">
+              For Project 2, I took the research and data I collected in
+              Project 1 and presented it in a different format through a
+              brochure. Rather than relying entirely on traditional academic
+              writing, I used visual elements, charts, and a more condensed
+              layout to communicate my findings. This required me to think
+              about how information could be presented in a way that was both
+              informative and visually understandable. I had to consider what
+              information was most important and how to organize it for
+              someone who might not read a traditional research paper.
+            </p>
+            <div class="reflection">
+              <h3>Reflection: Adapting Research to a Different Genre</h3>
+              <p>
+                I think this fits the outcome because it demonstrates how
+                writing can extend beyond paragraphs and essays, using
+                different forms of communication to support the same overall
+                purpose. Changing the research paper into a brochure meant
+                making decisions about what to include, how much detail to
+                provide, and how visuals could help communicate the data. The
+                goal was not simply to shorten the original paper, but to
+                present the information in a format that made sense for a
+                different audience and purpose.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="artifact" id="this-is-water" aria-labelledby="h-this-is-water">
+          <div class="artifact-head">
+            <p class="section-label">ARTIFACT 02</p>
+            <h2 id="h-this-is-water">This Is Water: Video Analysis</h2>
+          </div>
+          <div class="split flip">
+            <div class="split-media">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/eC7xzavzEKY"
+                title="David Foster Wallace - This Is Water"
+                loading="lazy"
+                width="560"
+                height="315"
+                style="width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share;"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+              <p class="pdf-note">
+                <a href="https://www.youtube.com/watch?v=eC7xzavzEKY" target="_blank" rel="noopener">
+                  Watch This Is Water on YouTube
+                </a>
+              </p>
+              <details class="doc-panel" open>
+                <summary>
+                  <span
+                    ><span class="doc-eyebrow">SUPPORTING DOCUMENT</span
+                    ><span class="doc-title">This Is Water: Written Responses</span
+                    ><span class="doc-sub">Read my full responses to the video</span></span
+                  ><span class="doc-chevron" aria-hidden="true"></span>
+                </summary>
+                <div class="doc-body">
+                  <iframe
+                    class="doc-frame"
+                    src="assets/pdfs/this-is-water-responses.pdf?v=20261103#view=FitH"
+                    title="This Is Water: Written Responses document"
+                    loading="lazy"
+                  ></iframe>
+                  <div class="doc-actions">
+                    <a href="assets/pdfs/this-is-water-responses.pdf" target="_blank" rel="noopener">Open in new tab ↗</a
+                    ><a href="assets/pdfs/this-is-water-responses.pdf" download>Download</a>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="split-text">
+              <p class="artifact-description">
+                For this assignment, I watched David Foster Wallace's
+                <em>This Is Water</em> speech and responded to questions about
+                its main ideas and arguments. Unlike analyzing a traditional
+                written text, this required me to engage with a video that
+                combined spoken language with visual elements. I focused
+                primarily on the ideas Wallace communicated through his speech,
+                while also considering how the message was presented. The
+                assignment also gave me an opportunity to evaluate his arguments
+                rather than simply summarize them, including areas where I
+                disagreed with his perspective.
+              </p>
+              <div class="reflection">
+                <h3>Reflection: Interpreting Multimodal Communication</h3>
+                <p>
+                  I think this fits the outcome because understanding
+                  communication involves more than reading written text. Being
+                  able to interpret and respond to information presented through
+                  video and speech is another form of literacy. My responses
+                  considered Wallace's explanations of awareness, choice, and
+                  everyday life, while also questioning some of the assumptions
+                  behind his message. This assignment helped me recognize that
+                  meaning can be communicated through multiple modes, and that
+                  analyzing a source can involve engaging with both its language
+                  and its presentation.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="reflection closing-reflection" aria-labelledby="h-closing">
+          <h2 id="h-closing">What I Learned About Multiple Ways of Writing</h2>
+          <p>
+            These assignments demonstrate two different ways of working with
+            multimodal communication. Project 2 required me to create a product
+            that combined written information with visual elements, while
+            <em>This Is Water</em> required me to interpret a message presented
+            through speech and video. Together, they show that writing and
+            communication are not limited to traditional essays. The form used
+            to present information can affect how an audience understands it,
+            and choosing an appropriate form is part of communicating
+            effectively.
+          </p>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <a href="index.html">← Portfolio home</a>
+        <a href="outcome-5.html">← Previous: Revision</a>
+      </footer>
+    </div>
+    <a class="to-top" href="#top" aria-label="Back to top"><span aria-hidden="true">↑</span></a>
+
+    <script>
+      (function () {
+        /* Panels are separate files: assets/images/pannel_1.svg ... pannel_6.svg
+           Steps: 0 = page 1 | 1 = pages 3 + 2 | 2 = pages 3 4 5 | 3 = flipped: pages 2 6 1 */
+        var IMG = "assets/images/pannel_";
+        var LABELS = ["Page 1 · front cover", "Pages 3 · 2", "Pages 3 · 4 · 5", "Flipped · pages 2 · 6 · 1"];
+        var NEXT = ["Open the cover →", "Open the flap →", "Flip it over →", "Close it ↻"];
+        /* width : height of each panel. Defaults match the current SVGs; the real values are read
+           from the files as soon as they load, so frames always hug their image. */
+        var R = { 1: 358 / 816, 2: 340 / 816, 3: 358 / 816, 4: 358 / 816, 5: 340 / 816, 6: 358 / 816 };
+
+        var wrap = document.getElementById("bk-wrap"), stage = document.getElementById("bk-stage"),
+            bk = document.getElementById("bk"),
+            prev = document.getElementById("bk-prev"), next = document.getElementById("bk-next"),
+            label = document.getElementById("bk-label"), dots = document.getElementById("bk-dots");
+        var step = 0;
+
+        function el(cls, parent) {
+          var d = document.createElement("div"); d.className = cls;
+          if (parent) parent.appendChild(d);
+          return d;
+        }
+        function face(n, cls, parent) {
+          var f = el("face" + (cls ? " " + cls : ""), parent), img = document.createElement("img");
+          img.src = IMG + n + ".svg"; img.alt = "Brochure page " + n; img.draggable = false;
+          f.appendChild(img); f.dataset.p = n;
+          return f;
+        }
+        function leaf(cls, front, back) {
+          var l = el("leaf " + cls, inside);
+          face(front, "fr", l);
+          if (back) face(back, "alt", l);
+        }
+
+        /* Inside of the brochure: cover (1 outside / 3 inside), flap (2 outside / 5 inside), base (4) */
+        var inside = el("side front", bk);
+        leaf("base", 4);
+        leaf("flap", 2, 5);
+        leaf("cover", 1, 3);
+
+        /* Outside of the brochure, left to right: 2 6 1 */
+        var outside = el("side back", bk);
+        var pgs = [2, 6, 1].map(function (n) { var p = el("pg", outside); face(n, "", p); return p; });
+
+        for (var d = 0; d < 4; d++) {
+          var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Go to: " + LABELS[d]);
+          (function (d) { b.onclick = function (e) { e.stopPropagation(); go(d); }; })(d);
+          dots.appendChild(b);
+        }
+        function go(s) {
+          step = (s + 4) % 4;
+          bk.dataset.step = step;
+          prev.disabled = step === 0;
+          next.textContent = NEXT[step];
+          label.textContent = "Step " + (step + 1) + " of 4: " + LABELS[step];
+          [].forEach.call(dots.children, function (x, i) { x.setAttribute("aria-current", i === step); });
+        }
+        next.onclick = function (e) { e.stopPropagation(); go(step + 1); };
+        prev.onclick = function (e) { e.stopPropagation(); go(step - 1); };
+        stage.onclick = function () { go(step + 1); };
+        stage.onkeydown = function (e) {
+          if (e.key === "ArrowRight" || e.key === "Enter" || e.key === " ") { e.preventDefault(); go(step + 1); }
+          if (e.key === "ArrowLeft" && step > 0) { e.preventDefault(); go(step - 1); }
+        };
+
+        function applyRatios() {
+          var rc = Math.max(R[1], R[3]), rb = R[4], rf = Math.max(R[2], R[5]);
+          var set = function (k, v) { wrap.style.setProperty(k, v); };
+          set("--rc", rc); set("--rb", rb); set("--rf", rf); set("--S", rc + rb + rf);
+          /* outside slots: 2 (flap), 6 (base), 1 (cover) */
+          [[0, rf], [rf, rb], [rf + rb, rc]].forEach(function (xw, i) {
+            pgs[i].style.setProperty("--x", xw[0]); pgs[i].style.setProperty("--w", xw[1]);
+          });
+          layout();
+        }
+        /* Sizes the brochure to fit the space it has, at any window size or zoom level.
+           Each step gets its own height so that what is showing (1 panel, 2 panels or the full
+           3-panel spread) fills the width, within the height limit. */
+        function layout() {
+          /* Landscape windows get the side-by-side layout; phones in portrait (and very short
+             windows) keep the stacked layout with the controls underneath. */
+          var side = window.innerWidth >= 760 && window.innerHeight >= 480 && window.innerWidth > window.innerHeight;
+          wrap.classList.toggle("bk-side", side);
+          var cw = stage.clientWidth - 2;
+          /* side: whole block must fit under the sticky header; stacked: leave room for controls */
+          var cap = side ? Math.min(880, Math.max(300, window.innerHeight - 214))
+                         : Math.min(880, Math.max(420, window.innerHeight * 0.82));
+          var rc = Math.max(R[1], R[3]), rb = R[4], rf = Math.max(R[2], R[5]), S = rc + rb + rf;
+          var pad = 1.06, tallest = 0;
+          [rc, rc + rb, S, S].forEach(function (v, i) {
+            var h = Math.min(cw / (v * pad), cap);
+            tallest = Math.max(tallest, h);
+            wrap.style.setProperty("--h" + i, h + "px");
+          });
+          stage.style.minHeight = (tallest + 82 + 2) + "px";
+        }
+        [1, 2, 3, 4, 5, 6].forEach(function (n) {
+          var im = new Image();
+          im.onload = function () {
+            if (im.naturalWidth && im.naturalHeight) { R[n] = im.naturalWidth / im.naturalHeight; applyRatios(); }
+          };
+          im.src = IMG + n + ".svg";
+        });
+        applyRatios();
+        window.addEventListener("resize", layout);
+        go(0);
+      })();
+    </script>
+  </body>
+</html>
