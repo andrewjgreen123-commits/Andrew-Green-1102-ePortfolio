@@ -232,6 +232,13 @@ main:focus {
   color: #e4edf5;
   font-size: 17px;
 }
+.hero-question {
+  max-width: 760px;
+  margin: 14px 0 0;
+  color: #e4edf5;
+  font-size: 16px;
+  font-style: italic;
+}
 .jump {
   display: flex;
   flex-wrap: wrap;
