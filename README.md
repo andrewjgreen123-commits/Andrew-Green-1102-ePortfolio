@@ -5,22 +5,54 @@ A static HTML/CSS portfolio designed for GitHub Pages. The pages preserve the ex
 ## Files
 
 - `index.html` — portfolio homepage
-- `outcome-1.html` — Generating Inquiry
-- `outcome-2.html` — Information Literacy
+- `outcome-1.html` through `outcome-6.html` — the six learning outcome pages
 - `style.css` — shared styling
-- `assets/pdfs/` — put artifact PDFs here
+- `bump.py` — cache-busting version bumper (see below)
+- `assets/site.js` — shared script (navigation, back-to-top button)
+- `assets/pdfs/` — artifact PDFs
+- `assets/images/` — brochure panel images used on `outcome-6.html`
 
 ## PDFs and survey
 
-PDFs live in `assets/pdfs/` and are embedded in the pages with an `<iframe>` plus "Open in new tab" and "Download" links:
+PDFs live in `assets/pdfs/` and are embedded in the pages with an `<iframe>` plus "Open in new tab" and "Download" links.
 
-- `research-proposal.pdf` (outcome-1)
-- `google-survey.pdf` (outcome-1, collapsed backup copy of the survey)
-- `annotated-bibliography.pdf` (outcome-2)
-
-The live Google Form is embedded on `outcome-1.html`. If it ever goes down, visitors can expand "Survey backup copy" to read or download the PDF version.
+The live Google Form is embedded on `outcome-1.html`. If it ever goes down, visitors can expand the backup copy (`google-survey.pdf`) to read or download the PDF version.
 
 The ten secondary sources on `outcome-2.html` are written directly into the HTML and have no PDF.
+
+## Cache busting with `bump.py`
+
+Browsers and GitHub Pages cache CSS, scripts, images, and PDFs, so visitors can keep seeing old versions after you update a file. Every local asset link in the HTML carries a version query string (for example `style.css?v=202612031435`). Changing that string forces browsers to fetch the new file.
+
+`bump.py` updates all of them at once. Put it in the repo root and run:
+
+```
+python bump.py
+```
+
+It does the following:
+
+1. Finds every `?v=...` query string in `.html`, `.css`, and `.js` files. It only matches versions directly after a local asset extension (pdf, png, jpg, gif, webp, svg, css, js, ico), so external links such as `youtube.com/watch?v=ID` are never touched.
+2. Replaces them all with one fresh timestamp version (`YYYYMMDDHHMM`), so every file uses the same version.
+3. Adds `?v=...` to local asset links in `.html` files that don't have one yet. Any `#fragment`, such as `#view=FitH` on PDFs, is kept after the version.
+4. Prints the previous version(s) it found, the new version, and which files changed. It warns if more than one version was in use.
+
+Options:
+
+- `--dry-run` — show what would change without writing anything
+- `--version X` — use a specific version string instead of a timestamp (letters, numbers, `.`, `_`, `-` only)
+- `--no-add` — only replace existing versions; don't add them to bare links
+
+It skips `.git`, `node_modules`, `.github`, and `__pycache__`.
+
+Run it whenever you change a PDF, image, stylesheet, or script, then commit and push:
+
+```
+python bump.py
+git add -A
+git commit -m "Bump asset version"
+git push
+```
 
 ## Publish with GitHub Pages
 
@@ -37,3 +69,4 @@ This is a static site; no build command or framework is required.
 
 - Do not publish private or restricted class materials.
 - Check that all external source links are correct before submitting the portfolio.
+- Run `python bump.py` after any asset change so visitors don't see cached files.

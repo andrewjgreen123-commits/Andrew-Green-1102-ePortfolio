@@ -9,12 +9,46 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Revision | Andrew Green" />
     <meta property="og:description" content="ENC 1102 Learning Outcome 5: Revision." />
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=202612031435" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=202612031452" />
     <script>
       document.documentElement.className += " js";
     </script>
-    <link rel="stylesheet" href="style.css?v=202612031435" />
-    <script src="assets/site.js?v=202612031435" defer></script>
+    <link rel="stylesheet" href="style.css?v=202612031452" />
+    <script src="assets/site.js?v=202612031452" defer></script>
+    <style>
+      /* ---------- Workshop tabs: my post / assignment instructions ---------- */
+      /* The workshop sits inside a .doc-panel (same header and body as the PDF viewers).
+         The tabs sit above a bordered, scrolling "page" that plays the role of the PDF frame. */
+      .wk { display: block; }
+      .wk-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 12px; }
+      /* Tabs use the same outlined pill look as the Open / Download buttons on the PDF panels;
+         the selected tab is filled white. */
+      .wk-tab {
+        min-height: 40px; padding: 0 20px; border: 1px solid #ffffff99; border-radius: 999px; cursor: pointer;
+        background: transparent; color: var(--white); font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1;
+        transition: background 0.16s ease, color 0.16s ease;
+      }
+      .wk-tab:hover { background: #ffffff30; }
+      .wk-tab[aria-selected="true"] { background: var(--white); color: var(--navy); border-color: var(--white); }
+      /* The "page": white, rounded and shadowed exactly like .doc-frame, same height.
+         Text colour is reset because the surrounding panel sets white text. */
+      .wk-panel {
+        height: 700px; overflow: auto; padding: 22px 26px 26px;
+        border-radius: 8px; background: var(--white); color: var(--ink); box-shadow: 0 4px 14px #0000002e;
+      }
+      .wk-panel:focus-visible { outline-color: #2f6fb0; outline-offset: -3px; }
+      .wk-panel[hidden] { display: none; }
+      .wk-panel h3 { margin: 0 0 4px; font-size: 21px; line-height: 1.3; color: var(--navy); }
+      .wk-panel h4 { margin: 22px 0 6px; font-size: 16px; line-height: 1.4; color: var(--navy); }
+      .wk-meta { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+      .wk-panel p { margin: 0 0 14px; }
+      .wk-panel ul, .wk-panel ol { margin: 0 0 14px; padding-left: 22px; }
+      .wk-panel li { margin-bottom: 6px; }
+      .wk-panel li > ul { margin-top: 6px; margin-bottom: 6px; }
+      .wk-credit { margin-top: 18px; padding: 12px 14px; border-left: 4px solid var(--blue); border-radius: 5px; background: var(--pale); font-weight: 700; text-decoration: underline; }
+      @media (max-width: 900px) { .wk-panel { height: 560px; } }
+      @media (max-width: 650px) { .wk-panel { height: 480px; padding: 18px 18px 22px; } }
+    </style>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -58,9 +92,35 @@
           </div>
           <div class="split">
             <div class="split-media">
-              <div class="notice">
-                Add the Project 1 final draft artifact here.
-              </div>
+              <details class="doc-panel" open>
+                <summary>
+                  <span
+                    ><span class="doc-eyebrow">SUPPORTING DOCUMENT</span
+                    ><span class="doc-title">Project 1: Final Draft</span
+                    ><span class="doc-sub">Read the full final draft</span></span
+                  ><span class="doc-chevron" aria-hidden="true"></span>
+                </summary>
+                <div class="doc-body">
+                  <iframe
+                    class="doc-frame"
+                    src="assets/pdfs/project-1-final-draft.pdf?v=202612031452#view=FitH"
+                    title="Project 1: Final Draft document"
+                    loading="lazy"
+                  ></iframe>
+                  <div class="doc-actions">
+                    <a
+                      href="assets/pdfs/project-1-final-draft.pdf?v=202612031452"
+                      target="_blank"
+                      rel="noopener"
+                      >Open in new tab ↗</a
+                    ><a
+                      href="assets/pdfs/project-1-final-draft.pdf?v=202612031452"
+                      download
+                      >Download</a
+                    >
+                  </div>
+                </div>
+              </details>
             </div>
             <div class="split-text">
               <p class="artifact-description">
@@ -97,9 +157,148 @@
           </div>
           <div class="split flip">
             <div class="split-media">
-              <div class="notice">
-                Add the Project 2 workshop submission and peer feedback artifact here.
+              <details class="doc-panel" open>
+                <summary>
+                  <span
+                    ><span class="doc-eyebrow">SUPPORTING DOCUMENT</span
+                    ><span class="doc-title">Project 2 Draft Workshop</span
+                    ><span class="doc-sub"
+                      >Read my post and the assignment instructions</span
+                    ></span
+                  ><span class="doc-chevron" aria-hidden="true"></span>
+                </summary>
+                <div class="doc-body">
+              <div class="wk" id="wk">
+                <div class="wk-tabs" role="tablist" aria-label="Workshop post and instructions">
+                  <button class="wk-tab" id="wk-tab-post" role="tab" type="button" aria-selected="true" aria-controls="wk-post">My Workshop Post</button>
+                  <button class="wk-tab" id="wk-tab-instr" role="tab" type="button" aria-selected="false" aria-controls="wk-instr" tabindex="-1">Assignment Instructions</button>
+                </div>
+
+                <div class="wk-panel" id="wk-post" role="tabpanel" aria-labelledby="wk-tab-post" tabindex="0">
+                  <h3>My Post: Project 2 Draft Workshop</h3>
+                  <p class="wk-meta">Posted Dec 1 · Last edited Dec 1</p>
+                  <p>
+                    For my genre remix I chose a trifold brochure aimed at college
+                    students. Brochures are quick to skim and easy to pick up and
+                    share, and their panels let me break my research into small
+                    pieces. That suits my topic, how students change their writing
+                    for different audiences, because the audience is students
+                    themselves and they are unlikely to read a full research paper.
+                  </p>
+                  <p>
+                    So far I have built the layout and filled in the cover and four
+                    panels. Page 2 explains what I asked: five situations, each with
+                    a different reader. Page 3 gives my main findings, such as 10 of
+                    12 students writing formally to a professor and 11 of 12 writing
+                    casually to a close friend. Page 4 is a shaded grid showing which
+                    writing styles students chose for each reader. Page 5 covers why
+                    students switch, using their write-in answers.
+                  </p>
+                  <p>
+                    My biggest challenge has been fitting the research into small
+                    panels without losing the important findings. I still need to
+                    design the back panel (sources and an about section) and polish
+                    the visuals. My question for reviewers is whether the grid on
+                    page 4 is clear enough to understand without extra explanation.
+                  </p>
+                  <p>
+                    I’ve attached the draft as well as a template that shows the page
+                    order, because it’s not folded until it is printed.
+                  </p>
+                  <p>
+                    Actually, I made an animated version that you can flip through on
+                    my ePortfolio. I’m super proud of it, so check it out and let me
+                    know what you think of that too!
+                    <a href="outcome-6.html#project-2">ePortfolio brochure</a>
+                  </p>
+                </div>
+
+                <div class="wk-panel" id="wk-instr" role="tabpanel" aria-labelledby="wk-tab-instr" tabindex="0">
+                  <h3>Project 2 Draft Workshop</h3>
+                  <p class="wk-meta">Assignment instructions · 10 points possible</p>
+
+                  <h4>Step 1: Upload Your Drafts</h4>
+                  <ul>
+                    <li>Please upload what you have been working on so far for your genre remediation for Project 2.</li>
+                    <li>Your initial draft may be rough drafts, sketches, outlines, or plans.</li>
+                    <li>
+                      Along with your drafts, include a short process note (150–200 words) explaining:
+                      <ul>
+                        <li>What genre you chose and why</li>
+                        <li>How you are approaching the draft so far</li>
+                        <li>Any challenges or questions you have at this stage</li>
+                      </ul>
+                    </li>
+                  </ul>
+
+                  <h4>Step 2: Peer Review in Pairs or Triads</h4>
+                  <ul>
+                    <li>You will respond to ONE person’s post. Please try your best to respond to someone without feedback.</li>
+                    <li>Review the uploaded draft carefully.</li>
+                    <li>Provide written feedback (250–300 words total) that responds to the guiding questions below.</li>
+                    <li>Be specific, constructive, and respectful. Your goal is to help your partner strengthen their genres and connect them more clearly to their research project.</li>
+                  </ul>
+
+                  <h4>Step 3: Guiding Questions for Peer Review</h4>
+                  <p>When reviewing your partner’s draft, consider including responses to the following:</p>
+                  <ol>
+                    <li>
+                      <strong>Genre Identification</strong>
+                      <ul>
+                        <li>What genre are they attempting to create?</li>
+                        <li>What elements make it clear that it is this genre?</li>
+                      </ul>
+                    </li>
+                    <li>
+                      <strong>Genre Conventions</strong>
+                      <ul>
+                        <li>What additional elements may help clarify or solidify this into the intended genre?</li>
+                        <li>Does the length of writing (if applicable) meet the genre standards?</li>
+                        <li>What length does this genre typically require? Does it vary?</li>
+                        <li>If the genre is short-form (e.g., memes, tweets), does your partner have at least 3 examples?</li>
+                      </ul>
+                    </li>
+                    <li>
+                      <strong>Strengths &amp; Improvements</strong>
+                      <ul>
+                        <li>What are the main strengths of this draft?</li>
+                        <li>What could be improved or added to strengthen it?</li>
+                      </ul>
+                    </li>
+                    <li>
+                      <strong>Connection to Research Paper</strong>
+                      <ul>
+                        <li>Does this draft adequately pull information from the research paper?</li>
+                        <li>Give one example of how the draft uses or adapts research content.</li>
+                      </ul>
+                    </li>
+                    <li>
+                      <strong>Creative Suggestions</strong>
+                      <ul>
+                        <li>What are some things you might add or change if this were your draft/topic?</li>
+                        <li>
+                          Ask your partner at least one question about their topic or process to spark dialogue.
+                          <ul>
+                            <li>Discuss plans for completing additional drafts of Project 2 genres.</li>
+                            <li>Share any concerns you’d like to talk through with your classmate.</li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                  </ol>
+
+                  <h4>Step 4: Group Discussion</h4>
+                  <ul>
+                    <li>After exchanging written feedback, meet briefly with your partner(s) to discuss your processes.</li>
+                    <li>Share what you found most challenging and what you’re excited about.</li>
+                    <li>Use this time to brainstorm strategies for revision and to support each other’s creative approaches.</li>
+                  </ul>
+
+                  <p class="wk-credit">To earn credit for this assignment, please post your Project 2 content first and then reply to a peer’s post with your feedback for them.</p>
+                </div>
               </div>
+                </div>
+              </details>
             </div>
             <div class="split-text">
               <p class="artifact-description">
@@ -156,5 +355,31 @@
       </footer>
     </div>
     <a class="to-top" href="#top" aria-label="Back to top"><span aria-hidden="true">↑</span></a>
+    <script>
+      /* Workshop tabs. Without JavaScript both panels simply show, one after the other. */
+      (function () {
+        var tabs = [].slice.call(document.querySelectorAll("#wk .wk-tab"));
+        if (!tabs.length) return;
+        function show(i, focus) {
+          tabs.forEach(function (t, j) {
+            var on = i === j;
+            t.setAttribute("aria-selected", on);
+            t.tabIndex = on ? 0 : -1;
+            document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+          });
+          if (focus) tabs[i].focus();
+        }
+        tabs.forEach(function (t, i) {
+          t.addEventListener("click", function () { show(i); });
+          t.addEventListener("keydown", function (e) {
+            if (e.key === "ArrowRight") { e.preventDefault(); show((i + 1) % tabs.length, true); }
+            if (e.key === "ArrowLeft") { e.preventDefault(); show((i - 1 + tabs.length) % tabs.length, true); }
+            if (e.key === "Home") { e.preventDefault(); show(0, true); }
+            if (e.key === "End") { e.preventDefault(); show(tabs.length - 1, true); }
+          });
+        });
+        show(0);
+      })();
+    </script>
   </body>
 </html>
