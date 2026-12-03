@@ -9,11 +9,11 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Multiple Ways of Writing | Andrew Green" />
     <meta property="og:description" content="ENC 1102 Learning Outcome 6: Multiple Ways of Writing." />
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=202612031430" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=202612031435" />
     <script>
       document.documentElement.className += " js";
     </script>
-    <link rel="stylesheet" href="style.css?v=202612031430" />
+    <link rel="stylesheet" href="style.css?v=202612031435" />
     <style>
       /* ---------- Interactive trifold brochure ----------
          Every size is in units of the panel height (--H). --rc / --rb / --rf are the width:height
@@ -127,7 +127,7 @@
         .bk-wrap .side, .bk-wrap .leaf .face { transition: opacity 0s .45s !important; }
       }
     </style>
-    <script src="assets/site.js?v=202612031430" defer></script>
+    <script src="assets/site.js?v=202612031435" defer></script>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -186,7 +186,7 @@
               <button class="bk-btn" id="bk-next" type="button">Open the cover →</button>
             </div>
             <p class="pdf-note" style="text-align:center">
-              <a href="assets/images/brochure.svg?v=202612031430" target="_blank" rel="noopener">Open the full brochure image in a new tab ↗</a>
+              <a href="assets/images/brochure.svg?v=202612031435" target="_blank" rel="noopener">Open the full brochure image in a new tab ↗</a>
             </p>
           </div>
 
@@ -253,13 +253,13 @@
                 <div class="doc-body">
                   <iframe
                     class="doc-frame"
-                    src="assets/pdfs/this-is-water-responses.pdf?v=202612031430#view=FitH"
+                    src="assets/pdfs/this-is-water-responses.pdf?v=202612031435#view=FitH"
                     title="This Is Water: Written Responses document"
                     loading="lazy"
                   ></iframe>
                   <div class="doc-actions">
-                    <a href="assets/pdfs/this-is-water-responses.pdf?v=202612031430" target="_blank" rel="noopener">Open in new tab ↗</a
-                    ><a href="assets/pdfs/this-is-water-responses.pdf?v=202612031430" download>Download</a>
+                    <a href="assets/pdfs/this-is-water-responses.pdf?v=202612031435" target="_blank" rel="noopener">Open in new tab ↗</a
+                    ><a href="assets/pdfs/this-is-water-responses.pdf?v=202612031435" download>Download</a>
                   </div>
                 </div>
               </details>
@@ -343,7 +343,7 @@
         }
         function face(n, cls, parent) {
           var f = el("face" + (cls ? " " + cls : ""), parent), img = document.createElement("img");
-          img.src = IMG + n + ".svg?v=202612031430"; img.alt = "Brochure page " + n; img.draggable = false;
+          img.src = IMG + n + ".svg?v=202612031435"; img.alt = "Brochure page " + n; img.draggable = false;
           f.appendChild(img); f.dataset.p = n;
           return f;
         }
@@ -403,9 +403,22 @@
           var side = window.innerWidth >= 760 && window.innerHeight >= 480 && window.innerWidth > window.innerHeight;
           wrap.classList.toggle("bk-side", side);
           var cw = stage.clientWidth - 2;
-          /* side: whole block must fit under the sticky header; stacked: leave room for controls */
-          var cap = side ? Math.min(880, Math.max(300, window.innerHeight - 214))
-                         : Math.min(880, Math.max(420, window.innerHeight * 0.82));
+          /* stage chrome: 26px top padding + 56px bottom padding (dots) + 2px border */
+          var chrome = 84;
+          var headerEl = document.querySelector(".site-header");
+          var headerH = headerEl ? headerEl.offsetHeight : 64;
+          var cap;
+          if (side) {
+            /* side: whole block must fit under the sticky header */
+            cap = Math.min(880, Math.max(300, window.innerHeight - 214));
+          } else {
+            /* stacked: the Back / Next buttons sit under the frame, so subtract their real
+               height (measured, so it stays right if the buttons wrap) plus the gap above
+               them, the sticky header and the stage padding, so the buttons stay on screen */
+            var ctrl = wrap.querySelector(".bk-controls");
+            var ctrlH = Math.max(ctrl ? ctrl.offsetHeight : 0, 44) + 16;
+            cap = Math.min(880, Math.max(240, window.innerHeight - headerH - chrome - ctrlH - 16));
+          }
           var rc = Math.max(R[1], R[3]), rb = R[4], rf = Math.max(R[2], R[5]), S = rc + rb + rf;
           var pad = 1.06, tallest = 0;
           [rc, rc + rb, S, S].forEach(function (v, i) {
@@ -413,14 +426,14 @@
             tallest = Math.max(tallest, h);
             wrap.style.setProperty("--h" + i, h + "px");
           });
-          stage.style.minHeight = (tallest + 82 + 2) + "px";
+          stage.style.minHeight = (tallest + chrome) + "px";
         }
         [1, 2, 3, 4, 5, 6].forEach(function (n) {
           var im = new Image();
           im.onload = function () {
             if (im.naturalWidth && im.naturalHeight) { R[n] = im.naturalWidth / im.naturalHeight; applyRatios(); }
           };
-          im.src = IMG + n + ".svg?v=202612031430";
+          im.src = IMG + n + ".svg?v=202612031435";
         });
         applyRatios();
         window.addEventListener("resize", layout);
